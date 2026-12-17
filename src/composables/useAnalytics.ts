@@ -23,7 +23,7 @@ function initialize() {
     } finally {
       loading.value = false
     }
-  }, 500)
+  }, 1000)
 }
 
 function commit(next: AppState) {

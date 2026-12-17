@@ -8,5 +8,5 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div aria-hidden="true" :class="cn('animate-pulse rounded-md bg-muted', props.class)" />
+  <div data-slot="skeleton" aria-hidden="true" :class="cn('animate-pulse rounded-md bg-muted', props.class)" />
 </template>
