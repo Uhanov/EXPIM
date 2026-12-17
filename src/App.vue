@@ -10,12 +10,13 @@ import { useAnalytics } from './composables/useAnalytics.ts'
 import { money, percentLabel, quantity, shortDate } from './lib/format.ts'
 import OperationDialog from './components/OperationDialog.vue'
 import DatePicker from './components/DatePicker.vue'
+import ProductImage from './components/ProductImage.vue'
 import MarketplaceBadge from './components/MarketplaceBadge.vue'
 import SalesTable from './components/SalesTable.vue'
 import AnalyticsCharts from './components/analytics/AnalyticsCharts.vue'
 import { Button } from './components/ui/button'
 import { Card } from './components/ui/card'
-import { Table } from './components/ui/table'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from './components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from './components/ui/tabs'
 
 type Section = 'overview' | 'receipts' | 'sales' | 'inventory'
@@ -137,15 +138,15 @@ onBeforeUnmount(() => {
     <aside class="sidebar">
       <a class="brand" href="#overview" aria-label="EXPIM — обзор" @click.prevent="go('overview')"><span class="brand-mark"><i></i><i></i><i></i></span><b>EXPIM</b></a>
       <nav class="side-nav" aria-label="Основная навигация">
-        <button v-for="link in links" :key="link.id" class="nav-link" :class="{ active: section === link.id }" @click="go(link.id)"><component :is="link.icon" :size="19" :stroke-width="1.8"/><span>{{ link.label }}</span></button>
+        <Button v-for="link in links" :key="link.id" variant="ghost" class="nav-link" :class="{ active: section === link.id }" @click="go(link.id)"><component :is="link.icon" :size="19" :stroke-width="1.8"/><span>{{ link.label }}</span></Button>
       </nav>
-      <button class="reset-link" @click="restoreDemo"><Layers3 :size="17"/><span>Восстановить демоданные</span></button>
+      <Button variant="ghost" class="reset-link" @click="restoreDemo"><Layers3 :size="17"/><span>Восстановить демоданные</span></Button>
       <div class="sidebar-footer"><span class="avatar">E</span><span>EXPIM</span><ChevronDown :size="16" class="footer-chevron"/></div>
     </aside>
 
     <main class="main-area">
       <header class="mobile-header"><a class="brand compact" href="#overview" @click.prevent="go('overview')"><span class="brand-mark"><i></i><i></i><i></i></span><b>EXPIM</b></a><div class="mobile-actions"><Button variant="ghost" class="mobile-reset" aria-label="Восстановить демоданные" title="Восстановить демоданные" @click="restoreDemo"><RotateCcw :size="17"/></Button><Button class="button-primary mobile-add" @click="beginCurrentAdd()"><Plus :size="18"/> Добавить</Button></div></header>
-      <div v-if="issue" class="recovery-card"><div class="recovery-icon"><Wallet :size="24"/></div><h1>Не удалось открыть данные</h1><p>{{ issue }}</p><p>Данные не сброшены автоматически. Восстановление заменит их демонстрационным набором.</p><button class="button-primary" @click="restoreDemo">Восстановить демоданные</button></div>
+      <div v-if="issue" class="recovery-card"><div class="recovery-icon"><Wallet :size="24"/></div><h1>Не удалось открыть данные</h1><p>{{ issue }}</p><p>Данные не сброшены автоматически. Восстановление заменит их демонстрационным набором.</p><Button class="button-primary" @click="restoreDemo">Восстановить демоданные</Button></div>
       <template v-else-if="hasData">
         <div class="page-heading">
           <div><h1>{{ pageTitle }}</h1><p v-if="section === 'overview'" class="page-subtitle">Продажи, прибыль и товарные остатки</p><p v-else class="page-subtitle">{{ section === 'inventory' ? `Остатки на ${shortDate(period.to)}` : `Операции за ${periodCaption}` }}</p></div>
@@ -174,14 +175,34 @@ onBeforeUnmount(() => {
           </section>
 
           <section class="results-section"><div class="section-heading"><h2>Результаты</h2><Tabs v-model="resultTab" class="result-tabs"><TabsList class="segmented" aria-label="Группировка отчёта"><TabsTrigger value="product">По товарам</TabsTrigger><TabsTrigger value="marketplace">По площадкам</TabsTrigger></TabsList></Tabs></div>
-            <Card class="panel result-panel"><div class="table-scroll"><Table class="data-table result-table"><thead><tr><th>{{ resultTab === 'product' ? 'Товар' : 'Площадка' }}</th><th>Продажи</th><th>Выручка</th><th>Себестоимость</th><th>Расходы</th><th>Прибыль</th><th>Маржа</th></tr></thead><tbody><tr v-for="row in resultsRows" :key="'productId' in row ? row.productId : row.marketplace"><td><div class="result-entity"><b>{{ displayLabel(row) }}</b><div class="mini-badges"><MarketplaceBadge v-for="market in productMarketplaces(row)" :key="market" :marketplace="market"/></div></div></td><td class="numeric">{{ quantity(row.quantity) }}</td><td class="numeric">{{ money(row.revenue) }}</td><td class="numeric">{{ money(row.cost) }}</td><td class="numeric">{{ money(row.expenses) }}</td><td class="numeric strong">{{ money(totalResult(row)) }}</td><td class="numeric">{{ percentLabel(row.margin) }}</td></tr><tr v-if="!resultsRows.length"><td colspan="7" class="empty-cell">За этот период продаж нет</td></tr></tbody><tfoot v-if="resultsRows.length"><tr><td>Итого</td><td class="numeric">{{ quantity(report!.totals.quantity) }}</td><td class="numeric">{{ money(report!.totals.revenue) }}</td><td class="numeric">{{ money(report!.totals.cost) }}</td><td class="numeric">{{ money(report!.totals.expenses) }}</td><td class="numeric strong">{{ money(report!.totals.profit) }}</td><td class="numeric">{{ percentLabel(report!.totals.margin) }}</td></tr></tfoot></Table></div><div class="expense-breakdown"><span>Расходы:</span><span>Комиссия <b>{{ money(report!.totals.commission) }}</b></span><span>Логистика <b>{{ money(report!.totals.logistics) }}</b></span><span>Реклама <b>{{ money(report!.totals.advertising) }}</b></span></div></Card>
+            <Card class="panel result-panel">
+              <Table class="data-table result-table">
+                <TableHeader><TableRow><TableHead>{{ resultTab === 'product' ? 'Товар' : 'Площадка' }}</TableHead><TableHead>Продажи</TableHead><TableHead>Выручка</TableHead><TableHead>Себестоимость</TableHead><TableHead>Расходы</TableHead><TableHead>Прибыль</TableHead><TableHead>Маржа</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  <TableRow v-for="row in resultsRows" :key="'productId' in row ? row.productId : row.marketplace">
+                    <TableCell><div class="result-entity">
+                      <ProductImage v-if="'productId' in row" :src="products.find(product => product.id === row.productId)?.imageUrl" :alt="displayLabel(row)" />
+                      <div class="result-copy"><b>{{ displayLabel(row) }}</b><div class="mini-badges"><MarketplaceBadge v-for="market in productMarketplaces(row)" :key="market" :marketplace="market"/></div></div>
+                    </div></TableCell>
+                    <TableCell class="numeric">{{ quantity(row.quantity) }}</TableCell><TableCell class="numeric">{{ money(row.revenue) }}</TableCell><TableCell class="numeric">{{ money(row.cost) }}</TableCell><TableCell class="numeric">{{ money(row.expenses) }}</TableCell><TableCell class="numeric strong">{{ money(totalResult(row)) }}</TableCell><TableCell class="numeric">{{ percentLabel(row.margin) }}</TableCell>
+                  </TableRow>
+                  <TableRow v-if="!resultsRows.length"><TableCell colspan="7" class="empty-cell">За этот период продаж нет</TableCell></TableRow>
+                </TableBody>
+                <TableFooter v-if="resultsRows.length"><TableRow><TableCell>Итого</TableCell><TableCell class="numeric">{{ quantity(report!.totals.quantity) }}</TableCell><TableCell class="numeric">{{ money(report!.totals.revenue) }}</TableCell><TableCell class="numeric">{{ money(report!.totals.cost) }}</TableCell><TableCell class="numeric">{{ money(report!.totals.expenses) }}</TableCell><TableCell class="numeric strong">{{ money(report!.totals.profit) }}</TableCell><TableCell class="numeric">{{ percentLabel(report!.totals.margin) }}</TableCell></TableRow></TableFooter>
+              </Table>
+              <div class="expense-breakdown"><span>Расходы:</span><span>Комиссия <b>{{ money(report!.totals.commission) }}</b></span><span>Логистика <b>{{ money(report!.totals.logistics) }}</b></span><span>Реклама <b>{{ money(report!.totals.advertising) }}</b></span></div>
+            </Card>
           </section>
-          <section class="bottom-section"><div class="section-heading"><h2>Продажи</h2><button class="text-link" @click="go('sales')">Все продажи <ArrowRight :size="16"/></button></div><div class="panel table-panel"><SalesTable :rows="currentSales" :products="products"/></div></section>
+          <section class="bottom-section"><div class="section-heading"><h2>Продажи</h2><Button variant="link" class="text-link" @click="go('sales')">Все продажи <ArrowRight :size="16"/></Button></div><div class="panel table-panel"><SalesTable :rows="currentSales" :products="products"/></div></section>
         </template>
 
         <template v-else-if="section === 'receipts'">
           <section class="summary-strip"><div><span>Поступило товаров</span><strong>{{ quantity(receiptQuantity) }}</strong></div><div><span>Закупочная стоимость</span><strong>{{ money(receiptValue) }}</strong></div><Button class="button-primary" @click="beginAdd('receipt')"><Plus :size="17"/> Добавить поступление</Button></section>
-          <section class="panel page-table"><div class="table-scroll"><table class="data-table"><thead><tr><th>Дата</th><th>Товар</th><th>Количество</th><th>Цена за единицу</th><th class="numeric">Стоимость</th></tr></thead><tbody><tr v-for="row in report!.receipts" :key="row.id"><td>{{ shortDate(row.date) }}</td><td class="strong">{{ products.find(product => product.id === row.productId)?.name }}</td><td>{{ quantity(row.quantity) }}</td><td>{{ money(row.unitCost) }}</td><td class="numeric strong">{{ money(row.totalCost) }}</td></tr><tr v-if="!report!.receipts.length"><td colspan="5" class="empty-cell">За этот период поступлений нет</td></tr></tbody><tfoot v-if="report!.receipts.length"><tr><td>Итого</td><td></td><td>{{ quantity(receiptQuantity) }}</td><td></td><td class="numeric">{{ money(receiptValue) }}</td></tr></tfoot></table></div></section>
+          <section class="panel page-table"><Table class="data-table">
+            <TableHeader><TableRow><TableHead>Дата</TableHead><TableHead>Товар</TableHead><TableHead>Количество</TableHead><TableHead>Цена за единицу</TableHead><TableHead class="numeric">Стоимость</TableHead></TableRow></TableHeader>
+            <TableBody><TableRow v-for="row in report!.receipts" :key="row.id"><TableCell>{{ shortDate(row.date) }}</TableCell><TableCell><div class="table-product"><ProductImage :src="products.find(product => product.id === row.productId)?.imageUrl" :alt="products.find(product => product.id === row.productId)?.name ?? 'Товар'"/><span>{{ products.find(product => product.id === row.productId)?.name }}</span></div></TableCell><TableCell>{{ quantity(row.quantity) }}</TableCell><TableCell>{{ money(row.unitCost) }}</TableCell><TableCell class="numeric strong">{{ money(row.totalCost) }}</TableCell></TableRow><TableRow v-if="!report!.receipts.length"><TableCell colspan="5" class="empty-cell">За этот период поступлений нет</TableCell></TableRow></TableBody>
+            <TableFooter v-if="report!.receipts.length"><TableRow><TableCell>Итого</TableCell><TableCell></TableCell><TableCell>{{ quantity(receiptQuantity) }}</TableCell><TableCell></TableCell><TableCell class="numeric">{{ money(receiptValue) }}</TableCell></TableRow></TableFooter>
+          </Table></section>
         </template>
 
         <template v-else-if="section === 'sales'">
@@ -191,13 +212,17 @@ onBeforeUnmount(() => {
 
         <template v-else>
           <section class="summary-strip inventory-summary"><div><span>Товарные остатки на {{ shortDate(period.to) }}</span><strong>{{ quantity(report!.stockQuantity) }}</strong></div><div><span>Стоимость по FIFO</span><strong>{{ money(report!.stockValue) }}</strong></div></section>
-          <section class="panel page-table"><div class="table-scroll"><table class="data-table inventory-table"><thead><tr><th>Товар</th><th>Остаток</th><th class="numeric">Стоимость</th><th></th></tr></thead><tbody><template v-for="item in report!.inventory" :key="item.productId"><tr class="clickable-row" @click="toggleLots(item.productId)"><td class="strong">{{ products.find(product => product.id === item.productId)?.name }}</td><td>{{ quantity(item.quantity) }}</td><td class="numeric strong">{{ money(item.value) }}</td><td class="numeric"><button class="icon-button tiny" :aria-label="openLots.includes(item.productId) ? 'Свернуть партии' : 'Показать партии'" @click.stop="toggleLots(item.productId)"><ChevronDown v-if="openLots.includes(item.productId)" :size="17"/><ChevronRight v-else :size="17"/></button></td></tr><tr v-if="openLots.includes(item.productId)" class="detail-row"><td colspan="4"><div v-if="item.batches.length" class="batch-details"><div v-for="batch in item.batches" :key="batch.receiptId" class="lot-line"><span>Поступление {{ shortDate(batch.date) }}</span><span>{{ quantity(batch.quantity) }}</span><span>{{ money(batch.unitCost) }} / шт.</span><strong>{{ money(batch.value) }}</strong></div></div><div v-else class="batch-details muted">На эту дату остатка нет</div></td></tr></template><tr v-if="!report!.inventory.length"><td colspan="4" class="empty-cell">Нет товаров</td></tr></tbody><tfoot><tr><td>Итого</td><td>{{ quantity(report!.stockQuantity) }}</td><td class="numeric">{{ money(report!.stockValue) }}</td><td></td></tr></tfoot></table></div></section>
+          <section class="panel page-table"><Table class="data-table inventory-table">
+            <TableHeader><TableRow><TableHead>Товар</TableHead><TableHead>Остаток</TableHead><TableHead class="numeric">Стоимость</TableHead><TableHead></TableHead></TableRow></TableHeader>
+            <TableBody><template v-for="item in report!.inventory" :key="item.productId"><TableRow class="clickable-row" @click="toggleLots(item.productId)"><TableCell><div class="table-product strong"><ProductImage :src="products.find(product => product.id === item.productId)?.imageUrl" :alt="products.find(product => product.id === item.productId)?.name ?? 'Товар'"/><span>{{ products.find(product => product.id === item.productId)?.name }}</span></div></TableCell><TableCell>{{ quantity(item.quantity) }}</TableCell><TableCell class="numeric strong">{{ money(item.value) }}</TableCell><TableCell class="numeric"><Button variant="ghost" size="icon-sm" class="icon-button tiny" :aria-label="openLots.includes(item.productId) ? 'Свернуть партии' : 'Показать партии'" @click.stop="toggleLots(item.productId)"><ChevronDown v-if="openLots.includes(item.productId)" :size="17"/><ChevronRight v-else :size="17"/></Button></TableCell></TableRow><TableRow v-if="openLots.includes(item.productId)" class="detail-row"><TableCell colspan="4"><div v-if="item.batches.length" class="batch-details"><div v-for="batch in item.batches" :key="batch.receiptId" class="lot-line"><span>Поступление {{ shortDate(batch.date) }}</span><span>{{ quantity(batch.quantity) }}</span><span>{{ money(batch.unitCost) }} / шт.</span><strong>{{ money(batch.value) }}</strong></div></div><div v-else class="batch-details muted">На эту дату остатка нет</div></TableCell></TableRow></template><TableRow v-if="!report!.inventory.length"><TableCell colspan="4" class="empty-cell">Нет товаров</TableCell></TableRow></TableBody>
+            <TableFooter><TableRow><TableCell>Итого</TableCell><TableCell>{{ quantity(report!.stockQuantity) }}</TableCell><TableCell class="numeric">{{ money(report!.stockValue) }}</TableCell><TableCell></TableCell></TableRow></TableFooter>
+          </Table></section>
         </template>
       </template>
     </main>
 
     <nav class="mobile-nav" aria-label="Основная навигация">
-      <button v-for="link in links" :key="link.id" :class="{ active: section === link.id }" @click="go(link.id)"><component :is="link.icon" :size="21" :stroke-width="1.8"/><span>{{ link.label }}</span></button>
+      <Button v-for="link in links" :key="link.id" variant="ghost" :class="{ active: section === link.id }" @click="go(link.id)"><component :is="link.icon" :size="21" :stroke-width="1.8"/><span>{{ link.label }}</span></Button>
     </nav>
     <Button v-if="!issue" class="floating-add" aria-label="Добавить операцию" @click="beginCurrentAdd()"><Plus :size="25"/></Button>
     <OperationDialog v-model:open="dialogOpen" v-model:kind="dialogKind" :products="products" :issue="modalIssue" :initial-date="period.to" @receipt="saveReceipt" @sale="saveSale"/>

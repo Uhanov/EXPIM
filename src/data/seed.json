@@ -1,17 +1,22 @@
 {
   "version": 1,
   "products": [
-    { "id": "product-a", "name": "Товар А" },
-    { "id": "product-b", "name": "Товар Б" }
+    { "id": "product-a", "name": "Товар А", "imageUrl": "https://images.unsplash.com/photo-1777840347880-747242e0db00?auto=format&fit=crop&w=640&q=80" },
+    { "id": "product-b", "name": "Товар Б", "imageUrl": "https://images.unsplash.com/photo-1613629758552-443027994609?auto=format&fit=crop&w=640&q=80" }
   ],
   "receipts": [
-    { "id": "receipt-a-1", "productId": "product-a", "date": "2026-12-01", "quantity": 1, "unitCost": 80000 },
-    { "id": "receipt-a-2", "productId": "product-a", "date": "2026-12-03", "quantity": 3, "unitCost": 100000 },
-    { "id": "receipt-b-1", "productId": "product-b", "date": "2026-12-04", "quantity": 5, "unitCost": 60000 }
+    { "id": "receipt-a-1", "productId": "product-a", "date": "2026-12-01", "quantity": 2, "unitCost": 80000 },
+    { "id": "receipt-b-1", "productId": "product-b", "date": "2026-12-01", "quantity": 1, "unitCost": 50000 },
+    { "id": "receipt-a-2", "productId": "product-a", "date": "2026-12-03", "quantity": 4, "unitCost": 100000 },
+    { "id": "receipt-b-2", "productId": "product-b", "date": "2026-12-04", "quantity": 4, "unitCost": 60000 }
   ],
   "sales": [
-    { "id": "sale-a-ozon", "productId": "product-a", "marketplace": "ozon", "date": "2026-12-05", "quantity": 2, "unitPrice": 150000, "commission": 30000, "logistics": 10000, "advertising": 15000 },
-    { "id": "sale-a-wb", "productId": "product-a", "marketplace": "wb", "date": "2026-12-06", "quantity": 1, "unitPrice": 150000, "commission": 15000, "logistics": 5000, "advertising": 10000 },
-    { "id": "sale-b-ozon", "productId": "product-b", "marketplace": "ozon", "date": "2026-12-07", "quantity": 2, "unitPrice": 120000, "commission": 24000, "logistics": 12000, "advertising": 8000 }
+    { "id": "sale-a-ozon-1", "productId": "product-a", "marketplace": "ozon", "date": "2026-12-01", "quantity": 1, "unitPrice": 150000, "commission": 30000, "logistics": 10000, "advertising": 5000 },
+    { "id": "sale-b-wb-1", "productId": "product-b", "marketplace": "wb", "date": "2026-12-02", "quantity": 1, "unitPrice": 130000, "commission": 26000, "logistics": 8000, "advertising": 3000 },
+    { "id": "sale-a-ozon-2", "productId": "product-a", "marketplace": "ozon", "date": "2026-12-03", "quantity": 1, "unitPrice": 160000, "commission": 32000, "logistics": 9000, "advertising": 8000 },
+    { "id": "sale-b-wb-2", "productId": "product-b", "marketplace": "wb", "date": "2026-12-04", "quantity": 1, "unitPrice": 125000, "commission": 25000, "logistics": 8000, "advertising": 5000 },
+    { "id": "sale-a-ozon-3", "productId": "product-a", "marketplace": "ozon", "date": "2026-12-05", "quantity": 1, "unitPrice": 150000, "commission": 15000, "logistics": 5000, "advertising": 6000 },
+    { "id": "sale-b-wb-3", "productId": "product-b", "marketplace": "wb", "date": "2026-12-06", "quantity": 1, "unitPrice": 120000, "commission": 24000, "logistics": 10000, "advertising": 4000 },
+    { "id": "sale-a-ozon-4", "productId": "product-a", "marketplace": "ozon", "date": "2026-12-07", "quantity": 1, "unitPrice": 160000, "commission": 32000, "logistics": 11000, "advertising": 7000 }
   ]
 }

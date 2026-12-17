@@ -61,8 +61,8 @@ function submit() {
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
       <DialogContent class="dialog-content" :show-close-button="false" @open-auto-focus="(event: Event) => event.preventDefault()">
-        <div class="dialog-heading"><div><DialogTitle class="dialog-title">{{ kind === 'receipt' ? 'Добавить поступление' : kind === 'sale' ? 'Добавить продажу' : 'Новая операция' }}</DialogTitle><DialogDescription class="dialog-description">Данные сразу попадут в расчёт FIFO и отчёт.</DialogDescription></div><button class="icon-button" type="button" aria-label="Закрыть" @click="emit('update:open', false)"><X :size="18"/></button></div>
-        <div v-if="kind === 'choose'" class="choice-list"><button class="choice-button" @click="emit('update:kind', 'receipt')"><span class="choice-icon receipt-icon">↓</span><span><b>Поступление</b><small>Добавить закупочную партию</small></span></button><button class="choice-button" @click="emit('update:kind', 'sale')"><span class="choice-icon sale-icon">↗</span><span><b>Продажа</b><small>Добавить продажу на площадке</small></span></button></div>
+        <div class="dialog-heading"><div><DialogTitle class="dialog-title">{{ kind === 'receipt' ? 'Добавить поступление' : kind === 'sale' ? 'Добавить продажу' : 'Новая операция' }}</DialogTitle><DialogDescription class="dialog-description">Данные сразу попадут в расчёт FIFO и отчёт.</DialogDescription></div><Button variant="ghost" size="icon-sm" class="icon-button" type="button" aria-label="Закрыть" @click="emit('update:open', false)"><X :size="18"/></Button></div>
+        <div v-if="kind === 'choose'" class="choice-list"><Button variant="outline" type="button" class="choice-button" @click="emit('update:kind', 'receipt')"><span class="choice-icon receipt-icon">↓</span><span><b>Поступление</b><small>Добавить закупочную партию</small></span></Button><Button variant="outline" type="button" class="choice-button" @click="emit('update:kind', 'sale')"><span class="choice-icon sale-icon">↗</span><span><b>Продажа</b><small>Добавить продажу на площадке</small></span></Button></div>
         <form v-else class="operation-form" @submit.prevent="submit">
           <Label class="field"><span>Товар</span><Select v-model="form.productId"><SelectTrigger><SelectValue placeholder="Выберите товар" /></SelectTrigger><SelectContent><SelectItem v-for="product in products" :key="product.id" :value="product.id">{{ product.name }}</SelectItem></SelectContent></Select></Label>
           <div class="field"><span>Дата</span><DatePicker v-model="form.date" accessible-label="Дата операции" /></div>
@@ -73,7 +73,7 @@ function submit() {
           </template>
           <div class="form-total"><span>{{ kind === 'receipt' ? 'Стоимость поступления' : 'Выручка по продаже' }}</span><strong>{{ money(total) }}</strong></div>
           <p v-if="error.message || issue" class="form-error" role="alert">{{ error.message || issue }}</p>
-          <div class="dialog-actions"><Button class="button-quiet" type="button" @click="emit('update:open', false)">Отмена</Button><Button class="button-primary" type="submit">Сохранить</Button></div>
+          <div class="dialog-actions"><Button variant="outline" class="button-quiet" type="button" @click="emit('update:open', false)">Отмена</Button><Button class="button-primary" type="submit">Сохранить</Button></div>
         </form>
       </DialogContent>
   </Dialog>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { useElementSize } from '@vueuse/core'
 import { VisAxis, VisCrosshair, VisDonut, VisGroupedBar, VisSingleContainer, VisXYContainer } from '@unovis/vue'
 import type { Marketplace } from '../../domain/types.ts'
 import { MARKETS } from '../../domain/types.ts'
@@ -16,6 +17,12 @@ const props = defineProps<{
 type ProfitDatum = { date: number; profit: number }
 type DonutDatum = { id: Marketplace; label: string; value: number; color: string }
 const profitData = computed<ProfitDatum[]>(() => props.days.map(row => ({ date: Date.parse(`${row.date}T00:00:00Z`), profit: row.profit / 100 })))
+const profitPlot = ref<HTMLElement>()
+const donutPlot = ref<HTMLElement>()
+const { height: profitPlotHeight } = useElementSize(profitPlot)
+const { width: donutPlotWidth, height: donutPlotHeight } = useElementSize(donutPlot)
+const profitChartHeight = computed(() => Math.max(1, Math.floor(profitPlotHeight.value || 210)))
+const donutChartSize = computed(() => Math.max(1, Math.floor(Math.min(donutPlotWidth.value || 210, donutPlotHeight.value || 210))))
 const donutData = computed<DonutDatum[]>(() => props.byMarketplace.map(row => ({
   id: row.marketplace,
   label: MARKETS[row.marketplace].name,
@@ -36,19 +43,23 @@ const profitTooltip = componentToString(profitConfig, ChartTooltipContent, {
 
 <template>
   <ChartContainer v-if="kind === 'profit' && days.length" :config="profitConfig" class="profit-chart-container" aria-label="Прибыль по дням">
-    <VisXYContainer :data="profitData" :height="184" :margin="{ top: 20, right: 12, bottom: 24, left: 40 }" :y-domain="[minProfit, maxProfit]">
-      <VisGroupedBar :x="(d: ProfitDatum) => d.date" :y="(d: ProfitDatum) => d.profit" color="#c83d38" :rounded-corners="8" :group-padding="0.34" :bar-padding="0.18" />
-      <VisAxis type="x" :x="(d: ProfitDatum) => d.date" :tick-values="profitData.map(day => day.date)" :grid-line="false" :tick-line="false" :domain-line="true" :tick-format="(value: number | Date) => new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })" :tick-text-color="'#59617e'" :tick-text-font-size="'11px'" :tick-padding="8" />
-      <VisAxis type="y" :tick-line="false" :domain-line="false" :grid-line="true" :num-ticks="4" :tick-format="(value: number | Date) => `${Math.round(Number(value))} ₽`" :tick-text-color="'#59617e'" :tick-text-font-size="'10px'" :tick-padding="7" />
-      <VisCrosshair v-if="profitTooltip" :template="profitTooltip" :color="['#c83d38']" />
-    </VisXYContainer>
+    <div ref="profitPlot" class="profit-chart-plot">
+      <VisXYContainer :data="profitData" :height="profitChartHeight" :margin="{ top: 20, right: 12, bottom: 28, left: 54 }" :y-domain="[minProfit, maxProfit]">
+        <VisGroupedBar :x="(d: ProfitDatum) => d.date" :y="(d: ProfitDatum) => d.profit" color="#c83d38" :rounded-corners="8" :group-padding="0.34" :bar-padding="0.18" />
+        <VisAxis type="x" :x="(d: ProfitDatum) => d.date" :tick-values="profitData.map(day => day.date)" :grid-line="false" :tick-line="false" :domain-line="true" :tick-format="(value: number | Date) => new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })" :tick-text-color="'#59617e'" :tick-text-font-size="'11px'" :tick-padding="8" />
+        <VisAxis type="y" :tick-line="false" :domain-line="false" :grid-line="true" :num-ticks="4" :tick-format="(value: number | Date) => `${Math.round(Number(value))} ₽`" :tick-text-color="'#59617e'" :tick-text-font-size="'10px'" :tick-padding="7" />
+        <VisCrosshair v-if="profitTooltip" :template="profitTooltip" :color="['#c83d38']" />
+      </VisXYContainer>
+    </div>
   </ChartContainer>
   <div v-else-if="kind === 'profit'" class="chart-empty"><span>За этот период продаж нет</span></div>
 
   <ChartContainer v-else-if="totalSales" :config="salesConfig" class="donut-chart-container" aria-label="Количество проданных единиц по площадкам">
-    <VisSingleContainer :data="donutData" :width="170" :height="170" :margin="{ top: 4, right: 4, bottom: 4, left: 4 }">
-      <VisDonut :value="(d: DonutDatum) => d.value" :color="(d: DonutDatum) => d.color" :arc-width="22" :corner-radius="4" :show-background="false" :central-label="String(totalSales)" central-sub-label="продано, шт." />
-    </VisSingleContainer>
+    <div ref="donutPlot" class="donut-chart-plot">
+      <VisSingleContainer :data="donutData" :width="donutChartSize" :height="donutChartSize" :margin="{ top: 4, right: 4, bottom: 4, left: 4 }">
+        <VisDonut :value="(d: DonutDatum) => d.value" :color="(d: DonutDatum) => d.color" :arc-width="24" :corner-radius="2" :show-background="false" :central-label="String(totalSales)" central-sub-label="продано, шт." />
+      </VisSingleContainer>
+    </div>
   </ChartContainer>
   <div v-else class="chart-empty"><span>За этот период продаж нет</span></div>
 </template>

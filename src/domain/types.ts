@@ -4,7 +4,7 @@ export const MARKETS = {
 } as const
 
 export type Marketplace = keyof typeof MARKETS
-export type Product = { id: string; name: string }
+export type Product = { id: string; name: string; imageUrl?: string }
 export type Period = { from: string; to: string }
 
 interface Operation {
