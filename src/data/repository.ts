@@ -4,6 +4,11 @@ import { validateState } from '../domain/validation.ts'
 import type { AppState } from '../domain/types.ts'
 
 const STORAGE_KEY = 'expim.analytics.state.v1'
+const PREVIOUS_DEMO_RECEIPT_IDS = new Set(['receipt-a-1', 'receipt-b-1', 'receipt-a-2', 'receipt-b-2'])
+const PREVIOUS_DEMO_SALE_IDS = new Set([
+  'sale-a-ozon-1', 'sale-b-wb-1', 'sale-a-ozon-2', 'sale-b-wb-2',
+  'sale-a-ozon-3', 'sale-b-wb-3', 'sale-a-ozon-4',
+])
 
 function copyState(value: unknown): AppState {
   validateState(value)
@@ -19,6 +24,13 @@ function browserStorage(): Storage {
   return window.localStorage
 }
 
+function isPreviousDemo(state: AppState) {
+  return state.receipts.length === PREVIOUS_DEMO_RECEIPT_IDS.size
+    && state.sales.length === PREVIOUS_DEMO_SALE_IDS.size
+    && state.receipts.every(receipt => PREVIOUS_DEMO_RECEIPT_IDS.has(receipt.id))
+    && state.sales.every(sale => PREVIOUS_DEMO_SALE_IDS.has(sale.id))
+}
+
 export function loadState(): AppState {
   const storage = browserStorage()
   const saved = storage.getItem(STORAGE_KEY)
@@ -30,7 +42,17 @@ export function loadState(): AppState {
       throw new Error('Сохранённые данные повреждены. Проверьте их или восстановите демоданные.')
     }
     try {
-      return copyState(parsed)
+      const savedState = copyState(parsed)
+      if (isPreviousDemo(savedState)) {
+        const updatedSeed = copyState(seed)
+        try {
+          storage.setItem(STORAGE_KEY, JSON.stringify(updatedSeed))
+        } catch {
+          return savedState
+        }
+        return updatedSeed
+      }
+      return savedState
     } catch (error) {
       const message = error instanceof Error ? error.message : 'неизвестная ошибка'
       throw new Error(`Сохранённые данные не прошли проверку: ${message}`)

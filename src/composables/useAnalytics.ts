@@ -5,7 +5,8 @@ import type { AppState, Period, Receipt, Report, Sale } from '../domain/types.ts
 import { loadState, persistState, restoreSeed } from '../data/repository.ts'
 
 const state = shallowRef<AppState | null>(null)
-const period = shallowRef<Period>({ from: '2026-12-01', to: '2026-12-07' })
+const DEFAULT_PERIOD: Period = { from: '2026-12-01', to: '2026-12-07' }
+const period = shallowRef<Period>({ ...DEFAULT_PERIOD })
 const issue = shallowRef('')
 const loading = shallowRef(true)
 const ledger = computed(() => state.value ? calculateFIFO(state.value) : null)
@@ -48,6 +49,7 @@ function reset() {
   }
   const saved = restoreSeed()
   state.value = saved
+  period.value = { ...DEFAULT_PERIOD }
   issue.value = ''
   loading.value = false
 }
