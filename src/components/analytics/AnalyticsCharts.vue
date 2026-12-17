@@ -22,6 +22,9 @@ const donutPlot = ref<HTMLElement>()
 const { height: profitPlotHeight } = useElementSize(profitPlot)
 const { width: donutPlotWidth, height: donutPlotHeight } = useElementSize(donutPlot)
 const profitChartHeight = computed(() => Math.max(1, Math.floor(profitPlotHeight.value || 210)))
+const denseProfitAxis = computed(() => profitData.value.length > 6)
+const profitChartMargin = computed(() => ({ top: 20, right: 12, bottom: denseProfitAxis.value ? 58 : 28, left: 54 }))
+const profitBarMaxWidth = computed(() => denseProfitAxis.value ? 32 : 78)
 const donutChartSize = computed(() => Math.max(1, Math.floor(Math.min(donutPlotWidth.value || 210, donutPlotHeight.value || 210))))
 const donutData = computed<DonutDatum[]>(() => props.byMarketplace.map(row => ({
   id: row.marketplace,
@@ -44,9 +47,9 @@ const profitTooltip = componentToString(profitConfig, ChartTooltipContent, {
 <template>
   <ChartContainer v-if="kind === 'profit' && days.length" :config="profitConfig" class="profit-chart-container" aria-label="Прибыль по дням">
     <div ref="profitPlot" class="profit-chart-plot">
-      <VisXYContainer :data="profitData" :height="profitChartHeight" :margin="{ top: 20, right: 12, bottom: 28, left: 54 }" :y-domain="[minProfit, maxProfit]">
-        <VisGroupedBar :x="(d: ProfitDatum) => d.date" :y="(d: ProfitDatum) => d.profit" color="#c83d38" :rounded-corners="8" :group-padding="0.34" :bar-padding="0.18" />
-        <VisAxis type="x" :x="(d: ProfitDatum) => d.date" :tick-values="profitData.map(day => day.date)" :grid-line="false" :tick-line="false" :domain-line="true" :tick-format="(value: number | Date) => new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })" :tick-text-color="'#59617e'" :tick-text-font-size="'11px'" :tick-padding="8" />
+      <VisXYContainer :data="profitData" :height="profitChartHeight" :margin="profitChartMargin" :y-domain="[minProfit, maxProfit]">
+        <VisGroupedBar :x="(d: ProfitDatum) => d.date" :y="(d: ProfitDatum) => d.profit" color="#c83d38" :rounded-corners="8" :group-padding="0.34" :bar-padding="0.18" :group-max-width="profitBarMaxWidth" />
+        <VisAxis type="x" :x="(d: ProfitDatum) => d.date" :tick-values="profitData.map(day => day.date)" :tick-text-adaptive-sets="true" :tick-spacing="denseProfitAxis ? 36 : 175" :tick-text-angle="denseProfitAxis ? 90 : undefined" :tick-text-align="denseProfitAxis ? 'left' : 'center'" :grid-line="false" :tick-line="false" :domain-line="true" :tick-format="(value: number | Date) => new Date(value).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })" :tick-text-color="'#59617e'" :tick-text-font-size="'11px'" :tick-padding="8" />
         <VisAxis type="y" :tick-line="false" :domain-line="false" :grid-line="true" :num-ticks="4" :tick-format="(value: number | Date) => `${Math.round(Number(value))} ₽`" :tick-text-color="'#59617e'" :tick-text-font-size="'10px'" :tick-padding="7" />
         <VisCrosshair v-if="profitTooltip" :template="profitTooltip" :color="['#c83d38']" />
       </VisXYContainer>
