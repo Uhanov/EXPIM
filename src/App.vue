@@ -9,6 +9,7 @@ import { MARKETS } from './domain/types.ts'
 import { useAnalytics } from './composables/useAnalytics.ts'
 import { money, percentLabel, quantity, shortDate } from './lib/format.ts'
 import OperationDialog from './components/OperationDialog.vue'
+import DatePicker from './components/DatePicker.vue'
 import MarketplaceBadge from './components/MarketplaceBadge.vue'
 import SalesTable from './components/SalesTable.vue'
 import AnalyticsCharts from './components/analytics/AnalyticsCharts.vue'
@@ -71,6 +72,14 @@ function applyPeriod() {
   }
   periodIssue.value = ''
   period.value = { from: fromDraft.value, to: toDraft.value }
+}
+function setPeriodStart(value: string) {
+  fromDraft.value = value
+  applyPeriod()
+}
+function setPeriodEnd(value: string) {
+  toDraft.value = value
+  applyPeriod()
 }
 function beginAdd(kind: OperationKind = 'choose') {
   dialogKind.value = kind
@@ -141,7 +150,7 @@ onBeforeUnmount(() => {
         <div class="page-heading">
           <div><h1>{{ pageTitle }}</h1><p v-if="section === 'overview'" class="page-subtitle">Продажи, прибыль и товарные остатки</p><p v-else class="page-subtitle">{{ section === 'inventory' ? `Остатки на ${shortDate(period.to)}` : `Операции за ${periodCaption}` }}</p></div>
           <div class="heading-actions">
-            <div class="period-control"><label class="sr-only" for="period-from">Начало периода</label><input id="period-from" v-model="fromDraft" type="date" @change="applyPeriod"/><span>—</span><label class="sr-only" for="period-to">Конец периода</label><input id="period-to" v-model="toDraft" type="date" @change="applyPeriod"/></div>
+            <div class="period-control"><DatePicker :model-value="fromDraft" accessible-label="Начало периода" id="period-from" @update:model-value="setPeriodStart"/><span aria-hidden="true">—</span><DatePicker :model-value="toDraft" accessible-label="Конец периода" id="period-to" :show-icon="false" @update:model-value="setPeriodEnd"/></div>
             <Button class="button-primary add-button" @click="beginAdd(section === 'receipts' ? 'receipt' : section === 'sales' ? 'sale' : 'choose')"><Plus :size="18"/> Добавить операцию</Button>
           </div>
         </div>

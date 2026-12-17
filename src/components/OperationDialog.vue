@@ -5,6 +5,7 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import { Label } from './ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select'
+import DatePicker from './DatePicker.vue'
 import { X } from 'lucide-vue-next'
 import type { Product, Receipt, Sale } from '../domain/types.ts'
 import { parseMoney, parseQuantity } from '../domain/validation.ts'
@@ -64,7 +65,7 @@ function submit() {
         <div v-if="kind === 'choose'" class="choice-list"><button class="choice-button" @click="emit('update:kind', 'receipt')"><span class="choice-icon receipt-icon">↓</span><span><b>Поступление</b><small>Добавить закупочную партию</small></span></button><button class="choice-button" @click="emit('update:kind', 'sale')"><span class="choice-icon sale-icon">↗</span><span><b>Продажа</b><small>Добавить продажу на площадке</small></span></button></div>
         <form v-else class="operation-form" @submit.prevent="submit">
           <Label class="field"><span>Товар</span><Select v-model="form.productId"><SelectTrigger><SelectValue placeholder="Выберите товар" /></SelectTrigger><SelectContent><SelectItem v-for="product in products" :key="product.id" :value="product.id">{{ product.name }}</SelectItem></SelectContent></Select></Label>
-          <Label class="field"><span>Дата</span><Input v-model="form.date" type="date" required /></Label>
+          <div class="field"><span>Дата</span><DatePicker v-model="form.date" accessible-label="Дата операции" /></div>
           <div class="form-grid"><Label class="field"><span>Количество, шт.</span><Input v-model="form.quantity" inputmode="numeric" type="text" pattern="[0-9]+" required /></Label><Label class="field"><span>{{ kind === 'receipt' ? 'Закупочная цена' : 'Цена за единицу' }}, ₽</span><Input v-model="form.unitPrice" inputmode="decimal" type="text" placeholder="0,00" required /></Label></div>
           <template v-if="kind === 'sale'">
             <Label class="field"><span>Площадка</span><Select v-model="form.marketplace"><SelectTrigger><SelectValue placeholder="Выберите площадку" /></SelectTrigger><SelectContent><SelectItem value="ozon">Ozon</SelectItem><SelectItem value="wb">Wildberries</SelectItem></SelectContent></Select></Label>

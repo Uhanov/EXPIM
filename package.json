@@ -11,6 +11,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
+    "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.94.0",
     "@unovis/vue": "^1.8.1",
     "@vueuse/core": "^15.1.0",
