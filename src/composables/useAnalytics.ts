@@ -7,16 +7,23 @@ import { loadState, persistState, restoreSeed } from '../data/repository.ts'
 const state = shallowRef<AppState | null>(null)
 const period = shallowRef<Period>({ from: '2026-12-01', to: '2026-12-07' })
 const issue = shallowRef('')
+const loading = shallowRef(true)
 const ledger = computed(() => state.value ? calculateFIFO(state.value) : null)
 const report = computed<Report | null>(() => ledger.value ? buildReport(ledger.value, period.value) : null)
+let initializationTimer: number | undefined
 
 function initialize() {
-  if (state.value || issue.value) return
-  try {
-    state.value = loadState()
-  } catch (error) {
-    issue.value = error instanceof Error ? error.message : 'Не удалось загрузить данные.'
-  }
+  if (state.value || issue.value || initializationTimer !== undefined) return
+  initializationTimer = window.setTimeout(() => {
+    initializationTimer = undefined
+    try {
+      state.value = loadState()
+    } catch (error) {
+      issue.value = error instanceof Error ? error.message : 'Не удалось загрузить данные.'
+    } finally {
+      loading.value = false
+    }
+  }, 500)
 }
 
 function commit(next: AppState) {
@@ -35,12 +42,17 @@ function addSale(sale: Sale) {
 }
 
 function reset() {
+  if (initializationTimer !== undefined) {
+    window.clearTimeout(initializationTimer)
+    initializationTimer = undefined
+  }
   const saved = restoreSeed()
   state.value = saved
   issue.value = ''
+  loading.value = false
 }
 
 export function useAnalytics() {
   initialize()
-  return { state, period, ledger, report, issue, addReceipt, addSale, reset }
+  return { state, period, ledger, report, issue, loading, addReceipt, addSale, reset }
 }

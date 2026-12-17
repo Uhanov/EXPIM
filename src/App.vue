@@ -11,6 +11,7 @@ import { money, percentLabel, quantity, shortDate } from './lib/format.ts'
 import OperationDialog from './components/OperationDialog.vue'
 import DatePicker from './components/DatePicker.vue'
 import ProductImage from './components/ProductImage.vue'
+import LoadingSkeleton from './components/LoadingSkeleton.vue'
 import MarketplaceBadge from './components/MarketplaceBadge.vue'
 import SalesTable from './components/SalesTable.vue'
 import AnalyticsCharts from './components/analytics/AnalyticsCharts.vue'
@@ -28,7 +29,7 @@ const links: { id: Section; label: string; icon: typeof House }[] = [
   { id: 'sales', label: 'Продажи', icon: ShoppingCart },
   { id: 'inventory', label: 'Остатки', icon: Boxes },
 ]
-const { state, period, report, issue, addReceipt, addSale, reset } = useAnalytics()
+const { state, period, report, issue, loading, addReceipt, addSale, reset } = useAnalytics()
 const section = ref<Section>('overview')
 const dialogOpen = ref(false)
 const dialogKind = ref<OperationKind>('choose')
@@ -147,6 +148,7 @@ onBeforeUnmount(() => {
     <main class="main-area">
       <header class="mobile-header"><a class="brand compact" href="#overview" @click.prevent="go('overview')"><span class="brand-mark"><i></i><i></i><i></i></span><b>EXPIM</b></a><div class="mobile-actions"><Button variant="ghost" class="mobile-reset" aria-label="Восстановить демоданные" title="Восстановить демоданные" @click="restoreDemo"><RotateCcw :size="17"/></Button><Button class="button-primary mobile-add" @click="beginCurrentAdd()"><Plus :size="18"/> Добавить</Button></div></header>
       <div v-if="issue" class="recovery-card"><div class="recovery-icon"><Wallet :size="24"/></div><h1>Не удалось открыть данные</h1><p>{{ issue }}</p><p>Данные не сброшены автоматически. Восстановление заменит их демонстрационным набором.</p><Button class="button-primary" @click="restoreDemo">Восстановить демоданные</Button></div>
+      <LoadingSkeleton v-else-if="loading" />
       <template v-else-if="hasData">
         <div class="page-heading">
           <div><h1>{{ pageTitle }}</h1><p v-if="section === 'overview'" class="page-subtitle">Продажи, прибыль и товарные остатки</p><p v-else class="page-subtitle">{{ section === 'inventory' ? `Остатки на ${shortDate(period.to)}` : `Операции за ${periodCaption}` }}</p></div>
@@ -224,7 +226,7 @@ onBeforeUnmount(() => {
     <nav class="mobile-nav" aria-label="Основная навигация">
       <Button v-for="link in links" :key="link.id" variant="ghost" :class="{ active: section === link.id }" @click="go(link.id)"><component :is="link.icon" :size="21" :stroke-width="1.8"/><span>{{ link.label }}</span></Button>
     </nav>
-    <Button v-if="!issue" class="floating-add" aria-label="Добавить операцию" @click="beginCurrentAdd()"><Plus :size="25"/></Button>
+    <Button v-if="!issue && !loading" class="floating-add" aria-label="Добавить операцию" @click="beginCurrentAdd()"><Plus :size="25"/></Button>
     <OperationDialog v-model:open="dialogOpen" v-model:kind="dialogKind" :products="products" :issue="modalIssue" :initial-date="period.to" @receipt="saveReceipt" @sale="saveSale"/>
     <Transition name="toast"><div v-if="notice" class="toast" role="status">{{ notice }}</div></Transition>
   </div>
