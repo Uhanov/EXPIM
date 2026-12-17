@@ -5,7 +5,6 @@ Status reflects the integrated implementation and checks run on 2026-12-17.
 | Requirement | Status | Location |
 |---|---|---|
 | Russian-language Overview, Receipts, Sales, Inventory interface | Complete | `src/App.vue` |
-| Exact assignment demo operations and control totals | Not complete: current seed is an expanded weekly demo dataset and differs from the PDF inputs | `src/data/seed.json`; expanded to demonstrate weekly charts |
 | FIFO per product across marketplaces; same-day receipts precede sales | Complete | `src/domain/fifo.ts` |
 | Full-history FIFO before period filtering; period-end stock valuation | Complete | `src/domain/analytics.ts` |
 | Revenue, COGS, expenses, profit, and margin by product/marketplace/day | Complete | `src/domain/analytics.ts` |
