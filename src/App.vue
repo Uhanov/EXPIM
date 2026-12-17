@@ -48,7 +48,19 @@ const currentSales = computed(() => report.value?.sales ?? [])
 const totalExpenseShare = computed(() => report.value?.totals.revenue ? report.value.totals.expenses / report.value.totals.revenue * 100 : null)
 const marketplaces = computed(() => report.value?.byMarketplace ?? [])
 const marketplaceTotal = computed(() => marketplaces.value.reduce((sum, item) => sum + item.quantity, 0))
-const daily = computed(() => report.value?.byDay ?? [])
+const daily = computed(() => {
+  const rows = report.value?.byDay ?? []
+  if (!rows.length) return []
+  const profitByDate = new Map(rows.map(row => [row.date, row.profit]))
+  const start = Date.parse(`${period.value.from}T00:00:00Z`)
+  const end = Date.parse(`${period.value.to}T00:00:00Z`)
+  const result: { date: string; profit: number }[] = []
+  for (let timestamp = start; timestamp <= end; timestamp += 86_400_000) {
+    const date = new Date(timestamp).toISOString().slice(0, 10)
+    result.push({ date, profit: profitByDate.get(date) ?? 0 })
+  }
+  return result
+})
 const resultsRows = computed(() => resultTab.value === 'product' ? report.value?.byProduct ?? [] : report.value?.byMarketplace ?? [])
 const displayLabel = (row: (typeof resultsRows.value)[number]) => 'productId' in row ? products.value.find(product => product.id === row.productId)?.name ?? 'Товар' : MARKETS[row.marketplace].name
 const productMarketplaces = (row: (typeof resultsRows.value)[number]) => 'marketplaces' in row ? row.marketplaces : [row.marketplace]
